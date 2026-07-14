@@ -1,0 +1,11 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
+# Local exploratory output; the published map is docs/index.html.
+/deepsolar_county_map.html
+
+# Retained locally for the boundary-vintage comparison, but not used in v1.
+/data/raw/census/cb_2024_us_county_5m/
