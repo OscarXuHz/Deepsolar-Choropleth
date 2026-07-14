@@ -1,28 +1,19 @@
-# DeepSolar-3M County Choropleth
+# DeepSolar-3M county map
 
-[Open the interactive map](https://oscarxuhz.github.io/Deepsolar-Choropleth/)
+[View the interactive map](https://oscarxuhz.github.io/Deepsolar-Choropleth/)
 
-An exploratory, interactive U.S. county map of detected solar photovoltaic systems using the public [DeepSolar-3M](https://github.com/rajanieprabha/DeepSolar-3M) county aggregate. I built this v1 to learn the full geospatial pipeline—from inspecting coordinate reference systems and protecting FIPS identifiers to validating a spatial-data join and publishing the result with Folium.
+This is a small map I made while learning GeoPandas and Folium. It shows the number of PV systems detected in each county in the public [DeepSolar-3M](https://github.com/rajanieprabha/DeepSolar-3M) dataset.
 
-## What the map shows
+## A few choices I made
 
-Each county is colored by its **raw number of PV systems detected by DeepSolar-3M**. Hovering reveals the county, state, five-digit FIPS code, and detected count.
+- I loaded FIPS codes as strings so codes beginning with zero would not break the join.
+- I used the 2021 Census county file because all 3,040 DeepSolar county FIPS match it. The 2024 file has newer Connecticut planning regions.
+- I converted the boundaries from NAD83 (`EPSG:4269`) to WGS84 (`EPSG:4326`) before passing them to Folium.
+- The counts are heavily skewed, so I used log-spaced bins (`0, 1, 10, 100, ...`) but kept the displayed values as raw counts.
 
-The count distribution is strongly right-skewed, so the map uses log-spaced class boundaries (`0, 1, 10, 100, ...`) while keeping the legend and tooltip in raw system counts. Gray means that DeepSolar has no county row for that Census polygon; it does **not** mean zero systems.
+Counties without a matching DeepSolar row are gray. I left them as missing rather than treating them as zero.
 
-## Method
-
-1. Read DeepSolar `county_FIPS` as text so leading zeros are preserved.
-2. Load the Census county polygons and inspect their source CRS, NAD83 (`EPSG:4269`).
-3. Explicitly transform the polygons to WGS84 (`EPSG:4326`) before the Folium handoff.
-4. Validate both key sets, then left-join Census `GEOID` to DeepSolar `county_FIPS` with a one-to-one constraint.
-5. Render the raw PV count with log-spaced bins and keep unmatched Census polygons as missing data.
-
-The 2021 Census boundary vintage is intentional: all 3,040 DeepSolar county FIPS match it. A newer 2024 boundary file reflects Connecticut's planning-region geography and is not key-compatible with DeepSolar's older Connecticut county identifiers.
-
-## Run locally
-
-Python 3.9 or newer is recommended.
+## Run it
 
 ```bash
 python3 -m venv .venv
@@ -32,19 +23,15 @@ python3 inspect_data.py
 python3 build_map.py
 ```
 
-Then open `docs/index.html` in a browser. The generated file is also the GitHub Pages entry point.
+Open `docs/index.html` after the script finishes.
 
-## Scope and limitations
+## Caveat
 
-- This is a map of **detected absolute counts**, not PV adoption per capita, per household, or per unit area.
-- Large or populous counties are not directly comparable to small counties without a denominator.
-- The bins are nonlinear; color steps represent orders of magnitude rather than equal count intervals.
-- DeepSolar observations and the 2021 display boundaries are not claimed to share an exact survey vintage. The boundary choice ensures key compatibility for this exploratory map.
-- Missing DeepSolar rows remain missing rather than being silently converted to zero.
+This map shows absolute detected counts, not adoption per person or per household. A darker county does not necessarily have a higher adoption rate.
 
-## Sources and attribution
+## Data
 
-- Rajanie Prabha et al., [DeepSolar-3M](https://github.com/rajanieprabha/DeepSolar-3M), county-level aggregate, licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-- U.S. Census Bureau, [2021 county cartographic boundary file](https://www.census.gov/geographies/mapping-files/2021/geo/carto-boundary-file.html), 1:5,000,000.
+- [DeepSolar-3M county data](https://github.com/rajanieprabha/DeepSolar-3M), CC BY 4.0
+- [2021 U.S. Census county boundaries](https://www.census.gov/geographies/mapping-files/2021/geo/carto-boundary-file.html), 1:5,000,000
 
-See [data/README.md](data/README.md) and [NOTICE.md](NOTICE.md) for provenance details.
+More detailed source notes are in [data/README.md](data/README.md).
