@@ -4,7 +4,8 @@ Module 2 gives a density per county. This one adds two ACS variables on top of
 it - median household income (B19013) and renter share (B25003) - and then does
 three things:
 
-  (a) correlates density against renter share at county level;
+  (a) correlates density against renter share at county level, with a scatter
+      figure coloured by income;
   (b) maps the counties that are affluent and roof-rich but sit near the bottom
       of the adoption distribution ("high potential, low adoption");
   (c) recomputes the same correlation at BLOCK GROUP level, which is where it
@@ -19,6 +20,9 @@ problem. A county blends renter-heavy cores with owner-heavy suburbs.
 """
 
 import folium
+import matplotlib
+matplotlib.use("Agg")   # headless: straight to PNG, no display needed
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from scipy import stats
@@ -114,6 +118,36 @@ def county_correlation(gdf):
     # The unweighted number treats Loving County, TX (about 70 homes) the same
     # as Los Angeles. Weighting moves it, which is already a hint that the unit
     # of analysis is doing real work here. See (c).
+
+    # +0.10 doesn't look like much as a number, so plot it - a scatter this flat
+    # is more convincing than the r value on its own.
+    fig, ax = plt.subplots(figsize=(9, 7))
+    sc = ax.scatter(
+        df["renter_share"], df["pv_per_1000_units"],
+        s=8, c=df["median_hh_income"], cmap="viridis", alpha=0.6, linewidths=0,
+    )
+    ax.set_yscale("log")
+    ax.set_xlabel("Renter share of occupied housing (ACS B25003)")
+    ax.set_ylabel("PV systems per 1,000 housing units (log scale)")
+    ax.set_title(
+        "County PV density vs renter share\n"
+        f"Pearson r(log) = {pearson_r:+.2f},  Spearman r = {spearman_r:+.2f}  "
+        f"(n = {len(df):,} counties)",
+        fontsize=12,
+    )
+    # OLS fit in log space, drawn back onto the log-scale axis
+    slope, intercept = np.polyfit(df["renter_share"], df["log_density"], 1)
+    xs = np.linspace(df["renter_share"].min(), df["renter_share"].max(), 50)
+    ax.plot(xs, 10 ** (intercept + slope * xs), color="crimson", lw=2, label="OLS fit")
+    ax.legend(loc="upper right")
+    cb = fig.colorbar(sc, ax=ax, shrink=0.8)
+    cb.set_label("Median household income ($)")
+    fig.tight_layout()
+    shared.DOCS.mkdir(parents=True, exist_ok=True)
+    out = shared.DOCS / "scatter_density_vs_renter.png"
+    fig.savefig(out, dpi=140, bbox_inches="tight")
+    plt.close(fig)
+    print(f"  saved {out.relative_to(shared.ROOT)}")
     return df
 
 

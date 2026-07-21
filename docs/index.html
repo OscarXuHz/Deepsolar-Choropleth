@@ -32,6 +32,11 @@
   .bar.pos { background: #d7191c; left: 50%; }
   .row .val { width: 3.6rem; font-size: .88rem; font-variant-numeric: tabular-nums; }
   .axis { font-size: .78rem; color: #888; text-align: center; margin-left: 10.25rem; }
+  .figure {
+    margin: 1rem 0; padding: .6rem; background: #fff; border: 1px solid #ddd;
+    border-radius: 6px;
+  }
+  .figure img { display: block; width: 100%; height: auto; border-radius: 2px; }
   footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #e5e5e5;
            font-size: .87rem; color: #666; }
   @media (max-width: 34rem) {
@@ -82,7 +87,23 @@
 </p>
 <a class="map-link" href="map_density.html">Open the density map &rarr;</a>
 
-<h2>3. Affluent, roof-rich, and still not adopting</h2>
+<h2>3. Does renting explain the gap? Not obviously &mdash; at this scale</h2>
+<p>
+  Each point is a county, coloured by median household income. If renters
+  were the story, adoption should fall as renter share rises. It barely moves:
+</p>
+<div class="figure">
+  <img src="scatter_density_vs_renter.png" alt="Scatter plot of PV density per 1,000 housing units against renter share, coloured by median household income, with a nearly flat OLS fit line">
+</div>
+<p>
+  Pearson r on the log density is <span class="num">+0.096</span>
+  (weighted by housing units, <span class="num">+0.132</span>); Spearman is
+  <span class="num">+0.040</span>. Weak, barely significant, and if anything the
+  wrong sign for the "renters adopt less" story. Keep reading &mdash; that's not
+  the paper's finding being wrong, it's the county being the wrong unit to ask it.
+</p>
+
+<h2>4. Affluent, roof-rich, and still not adopting</h2>
 <p>
   Counties in the top 40% by median household income, the bottom 40% by
   adoption density, and at or above the median housing stock:
@@ -94,11 +115,10 @@
 
 <h2>The catch: this is the wrong unit for the obvious question</h2>
 <p>
-  The obvious next question is whether renting explains that gap. The DeepSolar
-  paper finds it does &mdash; at block-group level. So I recomputed the same
-  correlation (renter share against log PV density) at both scales, using
-  DeepSolar's own block-group file so that the areal unit is the only thing
-  that changes:
+  The DeepSolar paper's renter finding is measured at block-group level, not
+  county level. So I recomputed the same correlation (renter share against log
+  PV density) at both scales, using DeepSolar's own block-group file so that the
+  areal unit is the only thing that changes:
 </p>
 
 <div class="maup">
@@ -124,7 +144,7 @@
   household-level relationship cannot be read off it.
 </p>
 <p>
-  So map 3 is a screening tool for where to look next, not evidence about why.
+  So map 4 is a screening tool for where to look next, not evidence about why.
 </p>
 
 <footer>

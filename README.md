@@ -13,11 +13,10 @@ because each map made the next question obvious.
 | 2 | Adoption per 1,000 housing units, not per county | [`src/module2_per_household.py`](src/module2_per_household.py) |
 | 3 | Which affluent, roof-rich counties still don't adopt — and can a county map answer that at all? | [`src/module3_socioeconomic.py`](src/module3_socioeconomic.py) |
 
-Short notes on each are in [`notes/`](notes/). The answer to the last half of
-question 3 is no, and [`notes/module3.md`](notes/module3.md) is the one worth
-reading: the renter/adoption correlation is **−0.19 within block groups** and
-**+0.10 across counties**. Same relationship, opposite sign, only the areal unit
-changed.
+The answer to the last half of question 3 is no: the renter/adoption
+correlation is **−0.19 within block groups** and **+0.10 across counties**.
+Same relationship, opposite sign, only the areal unit changed — see "The catch"
+on the [live page](https://oscarxuhz.github.io/Deepsolar-Choropleth/) for why.
 
 ## A few choices I made
 
@@ -25,8 +24,9 @@ changed.
   break the join. `shared.check_fips` asserts it instead of me hoping.
 - The 2021 Census county file, because all 3,040 DeepSolar county FIPS match it.
   Newer files use Connecticut's planning regions.
-- **ACS 2021, not 2022**, for the same reason — I used 2022 first and lost all of
-  Connecticut. See [`notes/module2.md`](notes/module2.md).
+- **ACS 2021, not 2022**, for the same reason — I used 2022 first and every
+  Connecticut county came back null, because 2022 replaced the eight counties
+  with nine planning regions DeepSolar's FIPS don't recognize.
 - Boundaries converted from NAD83 (`EPSG:4269`) to WGS84 (`EPSG:4326`) before
   Folium sees them.
 - Log-spaced bins for raw counts (they span six orders of magnitude), quantile
@@ -46,7 +46,7 @@ cp .env.example .env     # then paste in a Census API key
 python3 src/inspect_data.py           # what I ran before writing any of it
 python3 src/module1_counts.py         # -> docs/map_counts.html
 python3 src/module2_per_household.py  # -> docs/map_density.html
-python3 src/module3_socioeconomic.py  # -> docs/map_flagged.html
+python3 src/module3_socioeconomic.py  # -> docs/map_flagged.html + scatter_density_vs_renter.png
 ```
 
 Module 3 downloads DeepSolar's block-group file (45 MB) on first run and caches
@@ -58,7 +58,9 @@ Then open `docs/index.html`.
 
 Map 1 shows absolute counts, so a dark county is not necessarily a
 high-adoption county — that's what map 2 is for. And none of the three can tell
-you *why* a county adopts, for the reason in `notes/module3.md`.
+you *why* a county adopts: the renter/adoption relationship measured at county
+level isn't the same one measured within a county, and mapping the wrong scale
+answers the wrong question ("The catch" on the live page).
 
 ## Data
 

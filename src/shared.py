@@ -27,7 +27,9 @@ PV_COLUMN = "Total PV system count"
 # DeepSolar's county FIPS are pre-2022, so Connecticut is still its eight old
 # counties (09001-09015). ACS 2022 replaced those with nine planning regions
 # (09110-09190), and joining against 2022 silently drops all of Connecticut.
-# I hit this in module 2 before I understood why. See notes/module2.md.
+# I hit this in module 2 first, as every CT county coming back null after a
+# merge that looked correct on both sides - the keys just weren't the same
+# vintage of Connecticut.
 ACS_YEAR = 2021
 ACS_URL = f"https://api.census.gov/data/{ACS_YEAR}/acs/acs5"
 
