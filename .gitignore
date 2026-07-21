@@ -3,9 +3,13 @@ __pycache__/
 *.py[cod]
 .venv/
 .pytest_cache/
+.env
 
-# Local exploratory output; the published map is docs/index.html.
+# Old exploratory output, superseded by docs/map_counts.html.
 /deepsolar_county_map.html
 
-# Retained locally for the boundary-vintage comparison, but not used in v1.
+# Retained locally for the boundary-vintage comparison, but not used here.
 /data/raw/census/cb_2024_us_county_5m/
+
+# 45 MB. Module 3 downloads it on first run and caches it here.
+/data/raw/deepsolar/blockgroup_level_historical_data.csv
